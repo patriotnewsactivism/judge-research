@@ -1,0 +1,367 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+:root {
+  --bg-main: #f2f5eb;
+  --bg-panel: #fffef8;
+  --text-main: #132026;
+  --text-muted: #576266;
+  --accent-ink: #19484f;
+  --accent-sun: #f4a32d;
+  --accent-rose: #e6594f;
+  --line: #d0d7c8;
+  --ok: #18804b;
+  --shadow: 0 16px 48px rgba(14, 29, 33, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(244, 163, 45, 0.27), transparent 28%),
+    radial-gradient(circle at 82% 14%, rgba(25, 72, 79, 0.22), transparent 30%),
+    linear-gradient(132deg, #edf5f0 0%, #f6efe2 45%, #eef0f8 100%);
+  color: var(--text-main);
+  font-family: "IBM Plex Sans", sans-serif;
+}
+
+.app-shell {
+  position: relative;
+  padding: 2rem clamp(1rem, 3vw, 3rem) 4rem;
+  max-width: 1560px;
+  margin: 0 auto;
+}
+
+.glow {
+  position: absolute;
+  filter: blur(62px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.orb-a {
+  width: 280px;
+  height: 280px;
+  background: var(--accent-sun);
+  top: -40px;
+  left: -80px;
+}
+
+.orb-b {
+  width: 360px;
+  height: 280px;
+  background: var(--accent-ink);
+  top: 60px;
+  right: -120px;
+}
+
+.hero {
+  position: relative;
+  background: linear-gradient(115deg, rgba(25, 72, 79, 0.94), rgba(20, 40, 55, 0.85));
+  color: #f7f8f4;
+  border-radius: 22px;
+  padding: clamp(1.4rem, 2.8vw, 2.5rem);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.hero p {
+  margin: 0 0 0.25rem;
+  letter-spacing: 0.1em;
+  font-size: 0.74rem;
+  opacity: 0.8;
+}
+
+.hero h1 {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  margin: 0;
+}
+
+.summary {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.summary-pill {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 0.72rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.summary-pill strong {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1rem;
+}
+
+.layout {
+  margin-top: 1.3rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1.05fr 1fr 1.2fr;
+  align-items: start;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid rgba(19, 32, 38, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 8px 26px rgba(14, 29, 33, 0.08);
+  padding: 1rem;
+  animation: rise 420ms ease both;
+}
+
+.panel h2,
+.panel h3,
+.panel h4 {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.panel h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.15rem;
+}
+
+label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  padding: 0.62rem 0.68rem;
+  color: var(--text-main);
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #18444b, #1f666f);
+  color: #f6f9f9;
+  padding: 0.67rem 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.toggle-row {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+
+.toggle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toggle input {
+  width: auto;
+}
+
+.person-list {
+  display: grid;
+  gap: 0.65rem;
+  max-height: 720px;
+  overflow: auto;
+  padding-right: 0.2rem;
+}
+
+.person-card {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #ffffff;
+  padding: 0.72rem;
+  display: grid;
+  gap: 0.45rem;
+  color: inherit;
+}
+
+.person-card.selected {
+  border-color: #1d636d;
+  box-shadow: inset 0 0 0 1px rgba(25, 72, 79, 0.24);
+}
+
+.person-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.person-card-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.person-card-head span {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.person-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.person-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.person-tags span {
+  font-size: 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #f8f9f5;
+  padding: 0.2rem 0.48rem;
+}
+
+.profile-panel,
+.schema-panel {
+  grid-column: span 3;
+}
+
+.profile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.profile-head h3 {
+  margin: 0.2rem 0 0.4rem;
+}
+
+pre {
+  margin: 0.35rem 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #f9faf7;
+  padding: 0.66rem;
+  font-size: 0.73rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.profile-section {
+  margin-top: 0.9rem;
+}
+
+.profile-section h4 {
+  margin: 0 0 0.4rem;
+}
+
+.profile-grid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.schema-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.empty-row {
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+}
+
+.error-banner {
+  margin-top: 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(230, 89, 79, 0.3);
+  background: rgba(230, 89, 79, 0.12);
+  padding: 0.72rem 0.9rem;
+  color: #5c1712;
+  font-weight: 500;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1250px) {
+  .layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .profile-panel,
+  .schema-panel {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 800px) {
+  .app-shell {
+    padding: 1rem;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-panel,
+  .schema-panel {
+    grid-column: span 1;
+  }
+
+  .schema-row {
+    grid-template-columns: 1fr;
+  }
+}
+
