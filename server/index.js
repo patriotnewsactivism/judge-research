@@ -75,12 +75,53 @@ app.get("/api/people/search", async (req, res, next) => {
   }
 });
 
+app.get("/api/people-search", async (req, res, next) => {
+  try {
+    const filters = parseFilters(req.query.filter);
+    const maxPeople = Number(req.query.maxPeople || 10);
+    const includeAliases = parseBoolean(req.query.includeAliases, false);
+    const people = await courtListenerClient.searchPeople({
+      name: req.query.name,
+      maxPeople: Number.isFinite(maxPeople) ? maxPeople : 10,
+      includeAliases,
+      filters
+    });
+    res.json({
+      query: {
+        name: req.query.name || "",
+        maxPeople,
+        includeAliases,
+        filters
+      },
+      result_count: people.length,
+      results: people
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.get("/api/people/:personId/profile", async (req, res, next) => {
   try {
     const includeSources = parseBoolean(req.query.includeSources, false);
     const personId = Number(req.params.personId);
     if (!Number.isInteger(personId)) {
       return res.status(400).json({ error: "personId must be an integer." });
+    }
+
+    const profile = await courtListenerClient.personProfile(personId, { includeSources });
+    return res.json(profile);
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.get("/api/person-profile", async (req, res, next) => {
+  try {
+    const includeSources = parseBoolean(req.query.includeSources, false);
+    const personId = Number(req.query.personId);
+    if (!Number.isInteger(personId)) {
+      return res.status(400).json({ error: "personId query parameter must be an integer." });
     }
 
     const profile = await courtListenerClient.personProfile(personId, { includeSources });
@@ -120,6 +161,19 @@ app.get("/api/endpoints/:endpoint/options", async (req, res, next) => {
   }
 });
 
+app.get("/api/endpoint-options", async (req, res, next) => {
+  try {
+    const endpoint = String(req.query.endpoint || "").trim();
+    if (!endpoint) {
+      return res.status(400).json({ error: "endpoint query parameter is required." });
+    }
+    const data = await courtListenerClient.endpointOptions(endpoint);
+    res.json(data);
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use((error, _req, res, _next) => {
   if (error instanceof CourtListenerApiError) {
     return res.status(error.status || 502).json({
@@ -138,4 +192,3 @@ app.use((error, _req, res, _next) => {
 app.listen(port, () => {
   console.log(`Judge Researcher API listening on http://localhost:${port}`);
 });
-

@@ -10,7 +10,7 @@ Web app for researching judges using CourtListener's v4 APIs:
 - `/retention-events/`
 - `/sources/`
 
-The frontend is React (Vite). The backend is Express and keeps your CourtListener token server-side.
+The frontend is React (Vite). Local development uses Express; Vercel production uses serverless functions in `api/`.
 
 ## 1) Setup
 
@@ -40,9 +40,12 @@ npm run build
 
 - `GET /api/health`
 - `GET /api/people/search?name=...&maxPeople=...&includeAliases=true|false&filter=key=value`
+- `GET /api/people-search?name=...&maxPeople=...&includeAliases=true|false&filter=key=value`
 - `GET /api/people/:personId/profile?includeSources=true|false`
+- `GET /api/person-profile?personId=123&includeSources=true|false`
 - `GET /api/research?name=...&maxPeople=...&includeAliases=true|false&includeSources=true|false&filter=key=value`
 - `GET /api/endpoints/:endpoint/options`
+- `GET /api/endpoint-options?endpoint=people`
 
 `filter` is repeatable. Example:
 
@@ -54,3 +57,15 @@ npm run build
 - The UI allows loading endpoint OPTIONS metadata for field/filter discovery.
 - If `COURTLISTENER_API_TOKEN` is blank, requests are still attempted without auth.
 
+## Deploying to Vercel
+
+Set these environment variables in your Vercel project:
+
+- `COURTLISTENER_API_TOKEN` (required for higher API limits/private access)
+- `COURTLISTENER_BASE_URL` (optional, defaults to CourtListener v4 URL)
+- `HTTP_TIMEOUT_MS` (optional)
+- `HTTP_MAX_RETRIES` (optional)
+
+After redeploy, these routes are served directly by Vercel Functions under `/api/*`.
+
+Important: In Vercel project settings, keep **Root Directory** set to the repository root (not `dist`). If Root Directory is `dist`, `/api/*` functions will 404.

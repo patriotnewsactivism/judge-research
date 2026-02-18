@@ -22,13 +22,46 @@ function parseFilterText(input) {
 }
 
 async function fetchJson(path) {
-  const response = await fetch(path);
-  const text = await response.text();
-  const data = text ? JSON.parse(text) : {};
-  if (!response.ok) {
-    throw new Error(data?.error || `Request failed (${response.status})`);
+  const candidates = Array.isArray(path) ? path : [path];
+  let lastError = null;
+
+  for (const candidate of candidates) {
+    try {
+      const response = await fetch(candidate);
+      const text = await response.text();
+      let data = {};
+      let parsedAsJson = false;
+
+      if (text) {
+        try {
+          data = JSON.parse(text);
+          parsedAsJson = true;
+        } catch {
+          parsedAsJson = false;
+        }
+      }
+
+      const isLikelyMissingRoute = response.status === 404 && !parsedAsJson;
+      if (isLikelyMissingRoute && candidate !== candidates[candidates.length - 1]) {
+        continue;
+      }
+
+      if (!response.ok) {
+        throw new Error(data?.error || `Request failed (${response.status})`);
+      }
+
+      if (text && !parsedAsJson) {
+        const snippet = text.replace(/\s+/g, " ").slice(0, 120);
+        throw new Error(`Non-JSON response (${response.status}): ${snippet}`);
+      }
+
+      return data;
+    } catch (error) {
+      lastError = error;
+    }
   }
-  return data;
+
+  throw lastError || new Error("Request failed.");
 }
 
 function SummaryPill({ label, value }) {
@@ -113,7 +146,11 @@ export default function App() {
       params.set("includeAliases", includeAliases ? "true" : "false");
       parseFilterText(filterText).forEach((filterEntry) => params.append("filter", filterEntry));
 
-      const data = await fetchJson(`/api/people/search?${params.toString()}`);
+      const query = params.toString();
+      const data = await fetchJson([
+        `/api/people/search?${query}`,
+        `/api/people-search?${query}`
+      ]);
       setPeople(data.results || []);
 
       if (data.results?.length) {
@@ -144,7 +181,11 @@ export default function App() {
     try {
       const params = new URLSearchParams();
       params.set("includeSources", includeSources ? "true" : "false");
-      const profile = await fetchJson(`/api/people/${personId}/profile?${params.toString()}`);
+      const query = params.toString();
+      const profile = await fetchJson([
+        `/api/people/${personId}/profile?${query}`,
+        `/api/person-profile?personId=${personId}&${query}`
+      ]);
       setProfilesByPerson((existing) => ({ ...existing, [personId]: profile }));
       setSelectedPersonId(personId);
     } catch (requestError) {
@@ -158,7 +199,10 @@ export default function App() {
     setError("");
     setSchemaLoading(true);
     try {
-      const data = await fetchJson(`/api/endpoints/${schemaEndpoint}/options`);
+      const data = await fetchJson([
+        `/api/endpoints/${schemaEndpoint}/options`,
+        `/api/endpoint-options?endpoint=${encodeURIComponent(schemaEndpoint)}`
+      ]);
       setSchemaResponse(data);
     } catch (requestError) {
       setError(requestError.message);
@@ -304,4 +348,3 @@ export default function App() {
     </div>
   );
 }
-
