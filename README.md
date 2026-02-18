@@ -53,9 +53,11 @@ npm run build
 
 ## Notes
 
-- By default alias records are excluded with `is_alias_of__isnull=true`.
+- By default alias records are excluded with `is_alias_of=` (null alias target).
 - The UI allows loading endpoint OPTIONS metadata for field/filter discovery.
 - If `COURTLISTENER_API_TOKEN` is blank, requests are still attempted without auth.
+- The People API currently expects `gender` values like `f`, `m`, or `o` (lowercase).
+- Name search is mapped to supported CourtListener fields (`name_first__istartswith` / `name_last__istartswith`) instead of deprecated `name__contains`.
 
 ## Deploying to Vercel
 

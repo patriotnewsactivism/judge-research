@@ -21,6 +21,32 @@ function parseFilterText(input) {
     .filter(Boolean);
 }
 
+function formatPersonName(person) {
+  const parts = [person?.name_first, person?.name_middle, person?.name_last, person?.name_suffix]
+    .map((value) => (value || "").trim())
+    .filter(Boolean);
+
+  if (parts.length > 0) {
+    return parts.join(" ");
+  }
+
+  return person?.name || "Unknown";
+}
+
+function formatErrorDetail(detail) {
+  if (!detail) {
+    return "";
+  }
+  if (typeof detail === "string") {
+    return detail;
+  }
+  try {
+    return JSON.stringify(detail);
+  } catch {
+    return String(detail);
+  }
+}
+
 async function fetchJson(path) {
   const candidates = Array.isArray(path) ? path : [path];
   let lastError = null;
@@ -47,7 +73,9 @@ async function fetchJson(path) {
       }
 
       if (!response.ok) {
-        throw new Error(data?.error || `Request failed (${response.status})`);
+        const detail = formatErrorDetail(data?.detail);
+        const base = data?.error || `Request failed (${response.status})`;
+        throw new Error(detail ? `${base} - ${detail}` : base);
       }
 
       if (text && !parsedAsJson) {
@@ -77,7 +105,7 @@ function PersonCard({ person, isSelected, onClick }) {
   return (
     <button className={`person-card ${isSelected ? "selected" : ""}`} onClick={onClick} type="button">
       <div className="person-card-head">
-        <h3>{person.name || "Unknown"}</h3>
+        <h3>{formatPersonName(person)}</h3>
         <span>ID {person.id}</span>
       </div>
       <p>{person.court || person.fjc_id || "Court/ID data unavailable"}</p>
@@ -255,7 +283,7 @@ export default function App() {
                 rows={4}
                 value={filterText}
                 onChange={(event) => setFilterText(event.target.value)}
-                placeholder={"educations__school__name__contains=Rochester\ngender=F"}
+                placeholder={"educations__school__name__contains=Rochester\ngender=f"}
               />
             </label>
 
@@ -309,7 +337,7 @@ export default function App() {
           {activeProfile ? (
             <>
               <div className="profile-head">
-                <h3>{activeProfile.person?.name || "Unnamed person"}</h3>
+                <h3>{formatPersonName(activeProfile.person) || "Unnamed person"}</h3>
                 <span>ID {activeProfile.person?.id}</span>
               </div>
               <pre>{JSON.stringify(activeProfile.person, null, 2)}</pre>

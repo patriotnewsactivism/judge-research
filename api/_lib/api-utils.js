@@ -29,6 +29,21 @@ export function parseFilters(filterInput) {
     if (!key) {
       throw new Error(`Invalid filter '${entry}'. Empty key.`);
     }
+    if (key === "gender") {
+      filters[key] = value.toLowerCase();
+      return;
+    }
+    if (key === "race") {
+      filters[key] = value.toLowerCase();
+      return;
+    }
+    if (key === "is_alias_of__isnull") {
+      const normalized = value.toLowerCase();
+      if (normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on") {
+        filters.is_alias_of = "";
+      }
+      return;
+    }
     filters[key] = value;
   });
 
@@ -57,4 +72,3 @@ export function sendApiError(error, res) {
 
   return res.status(500).json({ error: error.message || "Unexpected server error." });
 }
-
